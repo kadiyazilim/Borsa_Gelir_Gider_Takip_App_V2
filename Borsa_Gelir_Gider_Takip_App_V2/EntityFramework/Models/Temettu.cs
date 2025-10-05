@@ -22,6 +22,5 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models
         
         public int LotSayisi { get; set; }
 
-
     }
 }

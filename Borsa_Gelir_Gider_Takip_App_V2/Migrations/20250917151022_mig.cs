@@ -37,7 +37,8 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.Migrations
                     AdetFiyati = table.Column<decimal>(type: "TEXT", nullable: false),
                     AlinanAdet = table.Column<int>(type: "INTEGER", nullable: false),
                     ToplamFiyat = table.Column<decimal>(type: "TEXT", nullable: false),
-                    Komisyon = table.Column<decimal>(type: "TEXT", nullable: false)
+                    Komisyon = table.Column<decimal>(type: "TEXT", nullable: false),
+                    TemettuileAlınan = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -55,7 +56,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.Migrations
                     NetTutar = table.Column<decimal>(type: "TEXT", nullable: false),
                     ToplamTutar = table.Column<decimal>(type: "TEXT", nullable: false),
                     IslemUcreti = table.Column<decimal>(type: "TEXT", nullable: false),
-                    LotSayisi = table.Column<string>(type: "TEXT", nullable: false)
+                    LotSayisi = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {

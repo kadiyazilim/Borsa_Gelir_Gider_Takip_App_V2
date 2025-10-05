@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainPanel));
             lostPanel1 = new ReaLTaiizor.Controls.LostPanel();
+            btnAyarlar = new Button();
             btnTemettuAlimleri = new Button();
             btnEtfAlimlari = new Button();
             btnEtfListesi = new Button();
@@ -41,18 +42,32 @@
             // lostPanel1
             // 
             lostPanel1.BackColor = Color.FromArgb(63, 63, 70);
+            lostPanel1.Controls.Add(btnAyarlar);
             lostPanel1.Controls.Add(btnTemettuAlimleri);
             lostPanel1.Controls.Add(btnEtfAlimlari);
             lostPanel1.Controls.Add(btnEtfListesi);
             lostPanel1.Controls.Add(btnPanel);
             lostPanel1.Font = new Font("Segoe UI", 12F);
             lostPanel1.ForeColor = Color.White;
-            lostPanel1.Location = new Point(2, 39);
+            lostPanel1.Location = new Point(5, 39);
             lostPanel1.Name = "lostPanel1";
             lostPanel1.Padding = new Padding(5);
             lostPanel1.ShowText = true;
             lostPanel1.Size = new Size(223, 859);
             lostPanel1.TabIndex = 0;
+            // 
+            // btnAyarlar
+            // 
+            btnAyarlar.FlatStyle = FlatStyle.Flat;
+            btnAyarlar.Image = (Image)resources.GetObject("btnAyarlar.Image");
+            btnAyarlar.ImageAlign = ContentAlignment.MiddleLeft;
+            btnAyarlar.Location = new Point(50, 795);
+            btnAyarlar.Name = "btnAyarlar";
+            btnAyarlar.Size = new Size(132, 50);
+            btnAyarlar.TabIndex = 1;
+            btnAyarlar.Text = "      Ayarlar";
+            btnAyarlar.UseVisualStyleBackColor = true;
+            btnAyarlar.Click += btnAyarlar_Click;
             // 
             // btnTemettuAlimleri
             // 
@@ -155,5 +170,6 @@
         private Button btnEtfListesi;
         private Button btnPanel;
         private ReaLTaiizor.Controls.LostBorderPanel pnlMainPanel;
+        private Button btnAyarlar;
     }
 }

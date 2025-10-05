@@ -1,15 +1,5 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context;
-using Microsoft.EntityFrameworkCore;
-using ReaLTaiizor.Controls;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 {
@@ -162,8 +152,10 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 var confirmResult = MessageBox.Show($"'{selectedEtf.Sembol}' adlı ETF'yi silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (confirmResult == DialogResult.Yes)
                 {
-                    db.EtfDetays.RemoveRange(db.EtfDetays.Where(p => p.Id == selectedEtf.Id));
-                    db.Temettus.RemoveRange(db.Temettus.Where(p => p.Id == selectedEtf.Id));
+                    db.EtfDetays.RemoveRange(db.EtfDetays.Where(p => p.EtfAdi == selectedEtf.Sembol));
+                    db.SaveChanges();
+                    db.Temettus.RemoveRange(db.Temettus.Where(p => p.EtfAdi == selectedEtf.Sembol));
+                    db.SaveChanges();
                     db.EtfAdis.Remove(selectedEtf);
 
                     db.SaveChanges();

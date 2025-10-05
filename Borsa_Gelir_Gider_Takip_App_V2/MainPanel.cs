@@ -1,5 +1,6 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context;
 using Borsa_Gelir_Gider_Takip_App_V2.UserControls;
+using Microsoft.Data.Sqlite;
 using ReaLTaiizor.Enum.Metro;
 using ReaLTaiizor.Enum.Poison;
 using ReaLTaiizor.Forms;
@@ -12,7 +13,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
         public MainPanel()
         {
             InitializeComponent();
-
+            btnAyarlar.Visible = false;
             LostForm lostForm = new LostForm();
             lostForm.StartPosition = FormStartPosition.CenterScreen;
             lostForm.ShowInTaskbar = true;
@@ -102,6 +103,20 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
             }
         }
 
-       
+        private void btnAyarlar_Click(object sender, EventArgs e)
+        {
+            using (var source = new SqliteConnection("Data Source=BorsaTakipDB.db;"))
+            {
+                using (var connection = new SqliteConnection("Data Source=Yedek.db;"))
+                {
+                    source.Open();
+                    connection.Open();
+                    
+                    source.BackupDatabase(connection,"main","main");
+                    source.Close();
+                    connection.Close();
+                }
+            }
+        }
     }
 }

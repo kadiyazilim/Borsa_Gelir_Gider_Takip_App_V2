@@ -35,21 +35,19 @@
             lostBorderPanel1 = new ReaLTaiizor.Controls.LostBorderPanel();
             txtLotSayisi = new ReaLTaiizor.Controls.CrownNumeric();
             cmbByfAdi = new ReaLTaiizor.Controls.CrownComboBox();
-            lostSeparator2 = new ReaLTaiizor.Controls.LostSeparator();
             bigLabel1 = new ReaLTaiizor.Controls.BigLabel();
             btnReset = new ReaLTaiizor.Controls.Button();
             btnSil = new ReaLTaiizor.Controls.Button();
-            txtNetTutar = new ReaLTaiizor.Controls.DreamTextBox();
+            txtBrutTutar = new ReaLTaiizor.Controls.DreamTextBox();
             txtIslemUcreti = new ReaLTaiizor.Controls.DreamTextBox();
-            txtToplamTutar = new ReaLTaiizor.Controls.DreamTextBox();
             lostLabel7 = new ReaLTaiizor.Controls.LostLabel();
             lostLabel6 = new ReaLTaiizor.Controls.LostLabel();
             lostLabel5 = new ReaLTaiizor.Controls.LostLabel();
-            lostLabel4 = new ReaLTaiizor.Controls.LostLabel();
             lostLabel3 = new ReaLTaiizor.Controls.LostLabel();
             btnGuncelle = new ReaLTaiizor.Controls.Button();
             lostLabel2 = new ReaLTaiizor.Controls.LostLabel();
             btnEkle = new ReaLTaiizor.Controls.Button();
+            lostSeparator2 = new ReaLTaiizor.Controls.LostSeparator();
             lstEtfList = new MaterialSkin.Controls.MaterialListBox();
             lostBorderPanel2 = new ReaLTaiizor.Controls.LostBorderPanel();
             lostSeparator1 = new ReaLTaiizor.Controls.LostSeparator();
@@ -108,21 +106,19 @@
             lostBorderPanel1.Controls.Add(txtLotSayisi);
             lostBorderPanel1.Controls.Add(dtAlisTarihi);
             lostBorderPanel1.Controls.Add(cmbByfAdi);
-            lostBorderPanel1.Controls.Add(lostSeparator2);
             lostBorderPanel1.Controls.Add(bigLabel1);
             lostBorderPanel1.Controls.Add(btnReset);
             lostBorderPanel1.Controls.Add(btnSil);
-            lostBorderPanel1.Controls.Add(txtNetTutar);
+            lostBorderPanel1.Controls.Add(txtBrutTutar);
             lostBorderPanel1.Controls.Add(txtIslemUcreti);
-            lostBorderPanel1.Controls.Add(txtToplamTutar);
             lostBorderPanel1.Controls.Add(lostLabel7);
             lostBorderPanel1.Controls.Add(lostLabel6);
             lostBorderPanel1.Controls.Add(lostLabel5);
-            lostBorderPanel1.Controls.Add(lostLabel4);
             lostBorderPanel1.Controls.Add(lostLabel3);
             lostBorderPanel1.Controls.Add(btnGuncelle);
             lostBorderPanel1.Controls.Add(lostLabel2);
             lostBorderPanel1.Controls.Add(btnEkle);
+            lostBorderPanel1.Controls.Add(lostSeparator2);
             lostBorderPanel1.Dock = DockStyle.Top;
             lostBorderPanel1.Font = new Font("Segoe UI", 12F);
             lostBorderPanel1.ForeColor = Color.White;
@@ -135,7 +131,7 @@
             // 
             // txtLotSayisi
             // 
-            txtLotSayisi.Location = new Point(594, 195);
+            txtLotSayisi.Location = new Point(304, 198);
             txtLotSayisi.Name = "txtLotSayisi";
             txtLotSayisi.Size = new Size(244, 34);
             txtLotSayisi.TabIndex = 15;
@@ -148,17 +144,6 @@
             cmbByfAdi.Name = "cmbByfAdi";
             cmbByfAdi.Size = new Size(244, 35);
             cmbByfAdi.TabIndex = 13;
-            // 
-            // lostSeparator2
-            // 
-            lostSeparator2.BackColor = Color.FromArgb(63, 63, 70);
-            lostSeparator2.ForeColor = Color.White;
-            lostSeparator2.Horizontal = true;
-            lostSeparator2.Location = new Point(0, 49);
-            lostSeparator2.Name = "lostSeparator2";
-            lostSeparator2.Size = new Size(862, 16);
-            lostSeparator2.TabIndex = 12;
-            lostSeparator2.Text = "lostSeparator2";
             // 
             // bigLabel1
             // 
@@ -211,23 +196,23 @@
             btnSil.TextAlignment = StringAlignment.Center;
             btnSil.Click += btnSil_Click;
             // 
-            // txtNetTutar
+            // txtBrutTutar
             // 
-            txtNetTutar.BackColor = Color.FromArgb(63, 63, 70);
-            txtNetTutar.BorderStyle = BorderStyle.FixedSingle;
-            txtNetTutar.ColorA = Color.FromArgb(31, 31, 31);
-            txtNetTutar.ColorB = Color.FromArgb(41, 41, 41);
-            txtNetTutar.ColorC = Color.FromArgb(51, 51, 51);
-            txtNetTutar.ColorD = Color.FromArgb(0, 0, 0, 0);
-            txtNetTutar.ColorE = Color.FromArgb(25, 255, 255, 255);
-            txtNetTutar.ColorF = Color.Black;
-            txtNetTutar.ForeColor = Color.FromArgb(40, 218, 255);
-            txtNetTutar.Location = new Point(594, 109);
-            txtNetTutar.Name = "txtNetTutar";
-            txtNetTutar.Size = new Size(244, 34);
-            txtNetTutar.TabIndex = 6;
-            txtNetTutar.KeyDown += txtNetTutar_KeyDown;
-            txtNetTutar.KeyPress += txtNetTutar_KeyPress;
+            txtBrutTutar.BackColor = Color.FromArgb(63, 63, 70);
+            txtBrutTutar.BorderStyle = BorderStyle.FixedSingle;
+            txtBrutTutar.ColorA = Color.FromArgb(31, 31, 31);
+            txtBrutTutar.ColorB = Color.FromArgb(41, 41, 41);
+            txtBrutTutar.ColorC = Color.FromArgb(51, 51, 51);
+            txtBrutTutar.ColorD = Color.FromArgb(0, 0, 0, 0);
+            txtBrutTutar.ColorE = Color.FromArgb(25, 255, 255, 255);
+            txtBrutTutar.ColorF = Color.Black;
+            txtBrutTutar.ForeColor = Color.FromArgb(40, 218, 255);
+            txtBrutTutar.Location = new Point(594, 109);
+            txtBrutTutar.Name = "txtBrutTutar";
+            txtBrutTutar.Size = new Size(244, 34);
+            txtBrutTutar.TabIndex = 6;
+            txtBrutTutar.KeyDown += txtNetTutar_KeyDown;
+            txtBrutTutar.KeyPress += txtNetTutar_KeyPress;
             // 
             // txtIslemUcreti
             // 
@@ -240,70 +225,42 @@
             txtIslemUcreti.ColorE = Color.FromArgb(25, 255, 255, 255);
             txtIslemUcreti.ColorF = Color.Black;
             txtIslemUcreti.ForeColor = Color.FromArgb(40, 218, 255);
-            txtIslemUcreti.Location = new Point(307, 195);
+            txtIslemUcreti.Location = new Point(17, 198);
             txtIslemUcreti.Name = "txtIslemUcreti";
             txtIslemUcreti.Size = new Size(244, 34);
             txtIslemUcreti.TabIndex = 6;
             txtIslemUcreti.KeyDown += txtIslemUcreti_KeyDown;
             txtIslemUcreti.KeyPress += txtIslemUcreti_KeyPress;
             // 
-            // txtToplamTutar
-            // 
-            txtToplamTutar.BackColor = Color.FromArgb(63, 63, 70);
-            txtToplamTutar.BorderStyle = BorderStyle.FixedSingle;
-            txtToplamTutar.ColorA = Color.FromArgb(31, 31, 31);
-            txtToplamTutar.ColorB = Color.FromArgb(41, 41, 41);
-            txtToplamTutar.ColorC = Color.FromArgb(51, 51, 51);
-            txtToplamTutar.ColorD = Color.FromArgb(0, 0, 0, 0);
-            txtToplamTutar.ColorE = Color.FromArgb(25, 255, 255, 255);
-            txtToplamTutar.ColorF = Color.Black;
-            txtToplamTutar.ForeColor = Color.FromArgb(40, 218, 255);
-            txtToplamTutar.Location = new Point(17, 195);
-            txtToplamTutar.Name = "txtToplamTutar";
-            txtToplamTutar.Size = new Size(244, 34);
-            txtToplamTutar.TabIndex = 6;
-            txtToplamTutar.KeyDown += txtToplamTutar_KeyDown;
-            txtToplamTutar.KeyPress += txtToplamTutar_KeyPress;
-            // 
             // lostLabel7
             // 
             lostLabel7.BackColor = Color.FromArgb(63, 63, 70);
             lostLabel7.ForeColor = Color.White;
-            lostLabel7.Location = new Point(594, 160);
+            lostLabel7.Location = new Point(304, 163);
             lostLabel7.Name = "lostLabel7";
             lostLabel7.Size = new Size(244, 29);
             lostLabel7.TabIndex = 2;
-            lostLabel7.Text = "Lot Sayısı";
+            lostLabel7.Text = "Temettü Alınan Lot Adedi";
             // 
             // lostLabel6
             // 
             lostLabel6.BackColor = Color.FromArgb(63, 63, 70);
             lostLabel6.ForeColor = Color.White;
-            lostLabel6.Location = new Point(17, 160);
+            lostLabel6.Location = new Point(594, 74);
             lostLabel6.Name = "lostLabel6";
             lostLabel6.Size = new Size(244, 29);
             lostLabel6.TabIndex = 2;
-            lostLabel6.Text = "Net Temettü Tutarı";
+            lostLabel6.Text = "Brüt Temettü Tutarı";
             // 
             // lostLabel5
             // 
             lostLabel5.BackColor = Color.FromArgb(63, 63, 70);
             lostLabel5.ForeColor = Color.White;
-            lostLabel5.Location = new Point(307, 160);
+            lostLabel5.Location = new Point(17, 163);
             lostLabel5.Name = "lostLabel5";
             lostLabel5.Size = new Size(244, 29);
             lostLabel5.TabIndex = 2;
             lostLabel5.Text = "Stopaj";
-            // 
-            // lostLabel4
-            // 
-            lostLabel4.BackColor = Color.FromArgb(63, 63, 70);
-            lostLabel4.ForeColor = Color.White;
-            lostLabel4.Location = new Point(594, 72);
-            lostLabel4.Name = "lostLabel4";
-            lostLabel4.Size = new Size(244, 29);
-            lostLabel4.TabIndex = 2;
-            lostLabel4.Text = "Net Tutar";
             // 
             // lostLabel3
             // 
@@ -365,6 +322,17 @@
             btnEkle.TextAlignment = StringAlignment.Center;
             btnEkle.Click += btnEkle_Click;
             // 
+            // lostSeparator2
+            // 
+            lostSeparator2.BackColor = Color.FromArgb(63, 63, 70);
+            lostSeparator2.ForeColor = Color.White;
+            lostSeparator2.Horizontal = true;
+            lostSeparator2.Location = new Point(3, 49);
+            lostSeparator2.Name = "lostSeparator2";
+            lostSeparator2.Size = new Size(869, 16);
+            lostSeparator2.TabIndex = 12;
+            lostSeparator2.Text = "lostSeparator2";
+            // 
             // lstEtfList
             // 
             lstEtfList.BackColor = Color.Black;
@@ -404,7 +372,7 @@
             lostSeparator1.Horizontal = true;
             lostSeparator1.Location = new Point(3, 49);
             lostSeparator1.Name = "lostSeparator1";
-            lostSeparator1.Size = new Size(305, 16);
+            lostSeparator1.Size = new Size(292, 16);
             lostSeparator1.TabIndex = 1;
             lostSeparator1.Text = "lostSeparator1";
             // 
@@ -460,11 +428,9 @@
         private ReaLTaiizor.Controls.BigLabel bigLabel1;
         private ReaLTaiizor.Controls.Button btnSil;
         private ReaLTaiizor.Controls.DreamTextBox txtIslemUcreti;
-        private ReaLTaiizor.Controls.DreamTextBox txtToplamTutar;
         private ReaLTaiizor.Controls.LostLabel lostLabel7;
         private ReaLTaiizor.Controls.LostLabel lostLabel6;
         private ReaLTaiizor.Controls.LostLabel lostLabel5;
-        private ReaLTaiizor.Controls.LostLabel lostLabel4;
         private ReaLTaiizor.Controls.LostLabel lostLabel3;
         private ReaLTaiizor.Controls.Button btnGuncelle;
         private ReaLTaiizor.Controls.LostLabel lostLabel2;
@@ -474,7 +440,7 @@
         private ReaLTaiizor.Controls.LostSeparator lostSeparator1;
         private ReaLTaiizor.Controls.LostLabel lostLabel1;
         private ReaLTaiizor.Controls.DungeonListBox dungeonListBox1;
-        private ReaLTaiizor.Controls.DreamTextBox txtNetTutar;
+        private ReaLTaiizor.Controls.DreamTextBox txtBrutTutar;
         private ReaLTaiizor.Controls.CrownNumeric txtLotSayisi;
         private ReaLTaiizor.Controls.Button btnReset;
     }

@@ -42,7 +42,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             set
             {
                 _toplamOdenen = value;
-                lblToplamOdenenMeblag.Text = value; // Assuming lblToplamOdenen is a Label control on the UserControl
+                lblToplamOdenenMeblag.Text = "$ " + value; // Assuming lblToplamOdenen is a Label control on the UserControl
             }
         }
 
@@ -56,7 +56,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             set
             {
                 _toplamTemettuGeliri = value;
-                lblToplamTemettuGeliri.Text = value; // Assuming lblToplamTemettuGeliri is a Label control on the UserControl
+                lblToplamTemettuGeliri.Text = "$ " + value; // Assuming lblToplamTemettuGeliri is a Label control on the UserControl
             }
         }
 
@@ -70,7 +70,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             set
             {
                 _ortalamaMaliyet = value;
-                lblOrtalamaMaliyet.Text = value; // Assuming lblOrtalamaMaliyet is a Label control on the UserControl
+                lblOrtalamaMaliyet.Text = "$ " + value; // Assuming lblOrtalamaMaliyet is a Label control on the UserControl
             }
         }
 
@@ -84,6 +84,26 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             {
                 _etfAdi = value;
                 lblEtfAdi.Text = value; // Assuming lblEtfAdi is a Label control on the UserControl
+            }
+        }
+
+        private string _temettuileAlinan;
+
+        //private void btnGuncelle_Click(object sender, EventArgs e)
+        //{
+        //    DetayForm detayForm = new DetayForm(_etfAdi);
+        //    detayForm.ShowDialog();
+        //}
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Category("Custom Properties")]
+        public string TemettuileAlinan
+        {
+            get { return _temettuileAlinan; }
+            set
+            {
+                _temettuileAlinan = value;
+                lblTemettuileAlinan.Text = value; // Assuming lblTemettuIleAlinan is a Label control on the UserControl
             }
         }
     }

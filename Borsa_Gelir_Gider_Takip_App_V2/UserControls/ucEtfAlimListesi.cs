@@ -2,17 +2,7 @@
 using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models;
 using Borsa_Gelir_Gider_Takip_App_V2.ViewModels;
 using MaterialSkin;
-using ReaLTaiizor.Controls;
-using ReaLTaiizor.Util;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 {
@@ -43,10 +33,13 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             txtAdetFiyati.Text = "0,00";
             txtKomisyon.Text = "0,00";
-            txtToplamFiyat.Text = "0,00";
             // Numeric Textboxların sıfırlanması
 
             txtAlinanAdet.ResetText();
+            txtTemettuileAlınan.ResetText();
+            txtTemettuileAlınan.Visible = false;
+            lblTemettuileAlinan.Visible = false;
+            lblHedef.Text = "Hedef: 0 / Kalan: 0";
             EtfList();
         }
 
@@ -91,7 +84,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 }
             }
 
-            ButonDurumu(true, false, false,false);
+            ButonDurumu(true, false, false, false);
 
             lstvDetailList.View = View.Details;
             lstvDetailList.FullRowSelect = true;
@@ -100,13 +93,14 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
 
             lstvDetailList.Columns.Add("Id", 0);
-            lstvDetailList.Columns.Add("Sembol", 90);
-            lstvDetailList.Columns.Add("Alındığı Tarih", 160);
-            lstvDetailList.Columns.Add("Alış Fiyatı", 130);
-            lstvDetailList.Columns.Add("Toplam Tutar", 150);
-            lstvDetailList.Columns.Add("Alınan Adet", 140);
-            lstvDetailList.Columns.Add("Vergi / Komisyon", 200);
-            
+            lstvDetailList.Columns.Add("Sembol", 80);
+            lstvDetailList.Columns.Add("Alındığı Tarih", 180);
+            lstvDetailList.Columns.Add("Adet Fiyatı", 110);
+            lstvDetailList.Columns.Add("Toplam Tutar", 140);
+            lstvDetailList.Columns.Add("Lot Adedi", 100);
+            lstvDetailList.Columns.Add("Tem. ile Alınan", 140);
+            lstvDetailList.Columns.Add("Vergi / Komisyon", 170);
+
         }
         #endregion
 
@@ -125,15 +119,34 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 var result = _context.EtfDetays.Where(p => p.EtfAdi == getItem).OrderByDescending(p => p.AlisTarihi).ToList();
                 if (result.Count > 0)
                 {
+                    var hedef = _context.EtfAdis.Where(p => p.Sembol == getItem);
+                    var kalanHedef = result.Sum(p => p.AlinanAdet) + result.Sum(p => p.TemettuileAlınan) - hedef.Sum(p => p.HedefSayi);
+                    if (kalanHedef == 0)
+                    {
+                        lblHedef.ForeColor = Color.Red;
+                        lblHedef.Text = "Hedef: " + hedef.Sum(p => p.HedefSayi).ToString() + " /" + " Kalan: 0";
+                    }
+
+                    if (kalanHedef < 0)
+                    lblHedef.Text = "Hedef: " + hedef.Sum(p => p.HedefSayi).ToString() + " /" + " Kalan: " + kalanHedef.ToString().TrimStart('-');
+
+                    if (kalanHedef > 0)
+                        {
+                        lblHedef.ForeColor = Color.Red;
+                        lblHedef.Text = "Hedef: " + hedef.Sum(p => p.HedefSayi).ToString() + " /" + " Kalan: -" + kalanHedef.ToString();
+                    }
+                        
+
                     foreach (var item in result)
                     {
                         var listItemText = new ListViewItem(item.Id.ToString());
                         listItemText.Text = item.Id.ToString();
                         listItemText.SubItems.Add(item.EtfAdi);
-                        listItemText.SubItems.Add(item.AlisTarihi.ToString("dd.MM.yyyy"));
+                        listItemText.SubItems.Add(item.AlisTarihi.ToString("dd MMMM yyyy"));
                         listItemText.SubItems.Add("$ " + item.AdetFiyati.ToString("N2"));
                         listItemText.SubItems.Add("$ " + item.ToplamFiyat.ToString("N2"));
                         listItemText.SubItems.Add(item.AlinanAdet.ToString());
+                        listItemText.SubItems.Add(item.TemettuileAlınan.ToString());
                         listItemText.SubItems.Add("$ " + item.Komisyon.ToString("N2"));
                         lstvDetailList.Items.Add(listItemText);
                     }
@@ -185,33 +198,36 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         #region Detay ekleme işlemi
         private void btnEkle_Click(object sender, EventArgs e)
         {
+            decimal toplamFiyat = 0;
+            var adetFiyat = Convert.ToDecimal(txtAdetFiyati.Text);
+            //var alinanAdetLot = Convert.ToInt32(txtAlinanAdet.Text);
             var etfAdi = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
             var alinanAdet = txtAlinanAdet.Text == "" ? 0 : Convert.ToInt32(txtAlinanAdet.Text);
             var adetFiyati = txtAdetFiyati.Text == "" ? 0 : Convert.ToDecimal(txtAdetFiyati.Text);
-            var toplamFiyat = txtToplamFiyat.Text == "" ? 0 : Convert.ToDecimal(txtToplamFiyat.Text);
-            var komisyon = txtKomisyon.Text == "" ? 0 : Convert.ToDecimal(txtKomisyon.Text);
+            if (alinanAdet > 0)
+            {
+                toplamFiyat = Convert.ToDecimal(adetFiyat * alinanAdet);
+            }
 
+            var komisyon = txtKomisyon.Text == "" ? 0 : Convert.ToDecimal(txtKomisyon.Text);
+            var temettuileAlinan = txtTemettuileAlınan.Text == "" ? 0 : Convert.ToInt32(txtTemettuileAlınan.Text);
+            if (temettuileAlinan > 0)
+            {
+                toplamFiyat = Convert.ToDecimal(adetFiyat * temettuileAlinan);
+            }
             if (etfAdi == "")
             {
                 MessageBox.Show("Lütfen ETF adını seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (alinanAdet <= 0)
-            {
-                MessageBox.Show("Lütfen alınan adet bilgisini giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+
             if (adetFiyati <= 0)
             {
                 MessageBox.Show("Lütfen adet fiyat bilgisini giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (toplamFiyat <= 0)
-            {
-                MessageBox.Show("Lütfen toplam fiyat bilgisini giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+
             using (_context = new MyContext())
             {
                 var newEtfDetay = new EtfDetay
@@ -221,11 +237,15 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                     AlinanAdet = alinanAdet,
                     AdetFiyati = adetFiyati,
                     ToplamFiyat = toplamFiyat,
-                    Komisyon = komisyon
+                    Komisyon = komisyon,
+                    TemettuileAlınan = temettuileAlinan
+
                 };
+                _getItem = newEtfDetay.EtfAdi;
                 _context.EtfDetays.Add(newEtfDetay);
                 _context.SaveChanges();
                 MessageBox.Show("ETF alımı başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ResetForm();
                 EtfDetailList(_getItem);
             }
         }
@@ -234,23 +254,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         #region Detay güncelleme işlemi
         private void btnGuncelle_Click(object sender, EventArgs e)
         {
+            var adetFiyat = Convert.ToDecimal(txtAdetFiyati.Text);
+            var alinanAdetLot = Convert.ToDecimal(txtAlinanAdet.Text);
+
             var etfName = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
             var alinanAdet = txtAlinanAdet.Text == "" ? 0 : Convert.ToInt32(txtAlinanAdet.Text);
             var adetFiyati = txtAdetFiyati.Text == "" ? 0 : Convert.ToDecimal(txtAdetFiyati.Text);
-            var toplamFiyat = txtToplamFiyat.Text == "" ? 0 : Convert.ToDecimal(txtToplamFiyat.Text);
+            var toplamFiyat = Convert.ToDecimal(adetFiyat * alinanAdetLot);
             var komisyon = txtKomisyon.Text == "" ? 0 : Convert.ToDecimal(txtKomisyon.Text);
+            var temettuileAlinan = txtTemettuileAlınan.Text == "" ? 0 : Convert.ToInt32(txtTemettuileAlınan.Text);
+
 
             if (etfName == "")
             {
                 MessageBox.Show("Lütfen ETF adını seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (alinanAdet <= 0)
-            {
-                MessageBox.Show("Lütfen alınan adet bilgisini giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+
             if (adetFiyati <= 0)
             {
                 MessageBox.Show("Lütfen adet fiyat bilgisini giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -273,6 +294,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                     result.AdetFiyati = adetFiyati;
                     result.ToplamFiyat = toplamFiyat;
                     result.Komisyon = komisyon;
+                    result.TemettuileAlınan = temettuileAlinan;
                     _context.Update(result);
                     _context.SaveChanges();
                     MessageBox.Show("Güncelleme işlemi başarılı oldu.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -287,7 +309,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         }
         #endregion
 
-        private void ButonDurumu(bool ekle, bool guncelle, bool sil,bool reset)
+        private void ButonDurumu(bool ekle, bool guncelle, bool sil, bool reset)
         {
             btnEkle.Visible = ekle;
             btnGuncelle.Visible = guncelle;
@@ -312,6 +334,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                     var result = _context.EtfDetays.FirstOrDefault(p => p.Id.ToString() == getItem);
                     if (result != null)
                     {
+
                         _context.EtfDetays.Remove(result);
                         _context.SaveChanges();
                         MessageBox.Show("ETF alımı başarıyla silindi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -346,7 +369,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             var getItem = lstvDetailList.SelectedItems;
             if (getItem.Count == 0)
                 return;
-            ButonDurumu(false, true, true,true);
+            ButonDurumu(false, true, true, true);
             using (_context = new MyContext())
             {
                 var result = _context.EtfDetays.FirstOrDefault(p => p.Id.ToString() == getItem[0].Text);
@@ -354,8 +377,8 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 dtAlisTarihi.Value = result.AlisTarihi;
                 txtAlinanAdet.Text = result.AlinanAdet.ToString();
                 txtAdetFiyati.Text = result.AdetFiyati.ToString("N2");
-                txtToplamFiyat.Text = result.ToplamFiyat.ToString("N2");
                 txtKomisyon.Text = result.Komisyon.ToString("N2");
+                txtTemettuileAlınan.Text = result.TemettuileAlınan.ToString();
                 _getItem = result.Id.ToString();
             }
 
@@ -373,12 +396,25 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             dtAlisTarihi.Value = DateTime.Now;
             txtAlinanAdet.ResetText();
             txtAdetFiyati.Text = "0,00";
-            txtToplamFiyat.Text = "0,00";
             txtKomisyon.Text = "0,00";
             btnEkle.Visible = true;
             btnGuncelle.Visible = false;
             btnSil.Visible = false;
             btnReset.Visible = false;
+        }
+
+        private void chkTemettu_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkTemettu.Checked == true)
+            {
+                txtTemettuileAlınan.Visible = true;
+                lblTemettuileAlinan.Visible = true;
+            }
+            else
+            {
+                txtTemettuileAlınan.Visible = false;
+                lblTemettuileAlinan.Visible = false;
+            }
         }
     }
 }

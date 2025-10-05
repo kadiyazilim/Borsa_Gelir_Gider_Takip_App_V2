@@ -28,6 +28,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         public ucMainPanel()
         {
             InitializeComponent();
+            //flwRaporPanel.AutoScroll = true;
             Data();
         }
 
@@ -40,27 +41,35 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 var etfDetay = _context.EtfDetays.ToList();
                 var temettuListesi = _context.Temettus.ToList();
 
-                if (etfDetay.Count > 0 && etfListesi.Count > 0 && temettuListesi.Count > 0)
+
+                ucRapor[] ucRapors = new ucRapor[etfListesi.Count];
+
+                for (int i = 0; i < ucRapors.Length; i++)
                 {
-                    ucRapor[] ucRapors = new ucRapor[etfListesi.Count];
+                    ucRapors[i] = new ucRapor();
+                    ucRapors[i].EtfAdi = etfListesi[i].Sembol;
 
-                    for (int i = 0; i < ucRapors.Length; i++)
-                    {
-                        ucRapors[i] = new ucRapor();
-                        ucRapors[i].EtfAdi = etfListesi[i].Sembol;
+                    ucRapors[i].LotAdedi = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.AlinanAdet).ToString();
+                    ucRapors[i].ToplamOdenen = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.ToplamFiyat).ToString();
+                    ucRapors[i].ToplamTemettuGeliri = temettuListesi.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.ToplamTutar).ToString();
 
-                        ucRapors[i].LotAdedi = etfDetay.Sum(x => x.AlinanAdet).ToString();
-                        ucRapors[i].ToplamOdenen = etfDetay.Sum(x => x.ToplamFiyat).ToString();
-                        ucRapors[i].ToplamTemettuGeliri = temettuListesi.Sum(x => x.ToplamTutar).ToString("C2");
+                    //var degerBul = etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet);
 
-                        ucRapors[i].OrtalamaMaliyet = (etfDetay.Sum(x => x.ToplamFiyat) / etfDetay.Sum(x => x.AlinanAdet)).ToString("C2");
 
-                        if (ucRapors[i].Controls.Count<0)
-                            flwRaporPanel.Controls.Clear();
-                        else
-                            flwRaporPanel.Controls.Add(ucRapors[i]);
-                    }
+                    if (ucRapors[i].LotAdedi == 0.ToString())
+                        ucRapors[i].OrtalamaMaliyet = 0.ToString();
+                    else if ((etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet)).ToString().Length <= 4)
+                        ucRapors[i].OrtalamaMaliyet = (etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet)).ToString();
+                    else
+                        ucRapors[i].OrtalamaMaliyet = (etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet)).ToString().Substring(0, 5);
+
+                    ucRapors[i].TemettuileAlinan = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.TemettuileAlınan).ToString();
+                    if (ucRapors[i].Controls.Count < 0)
+                        flwRaporPanel.Controls.Clear();
+                    else
+                        flwRaporPanel.Controls.Add(ucRapors[i]);
                 }
+
             }
 
         }

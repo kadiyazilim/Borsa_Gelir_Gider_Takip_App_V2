@@ -64,6 +64,9 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.Migrations
                     b.Property<decimal>("Komisyon")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("TemettuileAlınan")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("ToplamFiyat")
                         .HasColumnType("TEXT");
 
@@ -86,9 +89,8 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.Migrations
                     b.Property<decimal>("IslemUcreti")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("LotSayisi")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("LotSayisi")
+                        .HasColumnType("INTEGER");
 
                     b.Property<decimal>("NetTutar")
                         .HasColumnType("TEXT");

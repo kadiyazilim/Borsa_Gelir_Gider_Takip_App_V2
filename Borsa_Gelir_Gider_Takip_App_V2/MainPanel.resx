@@ -118,6 +118,18 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="btnAyarlar.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAXpJREFUWEfd
+        l+FRwkAQhSmBEiiBEuhAOpAS7EA6kBLsADuQDrQD7EA7eM4bXm42G1jvMuv94JthILtJvrtlc0kWi3sD
+        wBbAM4B3fV4APPj90gGwBvCBC58ADgDezPbSH5MGgJ1EFK4UW2pA/y7nzMmTifWREwAnztxs/ym/FW/G
+        zL667Gafrc81A2BPmdnmycluvOcFIycHn29GnX5ysVdefjamuK0Om3V03CxUAT+AjWa4NrHRX6NBlr6Z
+        DTsfwPlKnCLChejR94V+7/1xzZgmLLM1OVaCMyVWvlJs449pwpfV5we0X8nr/y+NO4tauUc9c7Vi1URy
+        5SYnV9mPAH5uXaJVVMiHa/xs7oZDjCvmZHDVVMqZY2Py6mC5uU7we76YNMir+6GaSBDlUogEUS6FSBDl
+        UogEUS6FSBDlUogEUS6FSBDl0tDJJ4Jecq5cX17QRU60To+e0brJidbr8mTTVU4k5K2SdzG+y313kw9o
+        EKwEn1jKW87d8wuoTGuXQ7TuBwAAAABJRU5ErkJggg==
+</value>
+  </data>
   <data name="btnTemettuAlimleri.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAopJREFUWEe1

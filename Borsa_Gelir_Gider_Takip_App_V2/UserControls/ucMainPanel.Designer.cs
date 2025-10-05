@@ -50,6 +50,7 @@
             // 
             // flwRaporPanel
             // 
+            flwRaporPanel.AutoScroll = true;
             flwRaporPanel.Dock = DockStyle.Fill;
             flwRaporPanel.Location = new Point(0, 0);
             flwRaporPanel.Name = "flwRaporPanel";

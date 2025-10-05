@@ -20,5 +20,6 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models
         public string Isim { get; set; }
 
         public int HedefSayi { get; set; }
+
     }
 }

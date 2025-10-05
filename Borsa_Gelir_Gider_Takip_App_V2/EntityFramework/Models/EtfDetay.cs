@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models
 {
@@ -19,5 +14,6 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models
         public int AlinanAdet { get; set; }
         public decimal ToplamFiyat { get; set; }
         public decimal Komisyon { get; set; }
+        public int TemettuileAlınan { get; set; }
     }
 }
