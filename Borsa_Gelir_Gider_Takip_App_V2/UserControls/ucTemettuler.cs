@@ -1,5 +1,6 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context;
 using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models;
+using Borsa_Gelir_Gider_Takip_App_V2.Helpers;
 using Borsa_Gelir_Gider_Takip_App_V2.ViewModels;
 using MaterialSkin;
 using System;
@@ -44,7 +45,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             using (_context = new MyContext())
             {
-                var result = _context.EtfAdis.FirstOrDefault(p => p.Sembol == getItem);
+                var result = FormHelper.FindEtfBySymbol(_context, getItem);
                 if (result != null)
                 {
                     TemettuDetailList(result.Sembol);
@@ -69,26 +70,12 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             txtIslemUcreti.Text = "0,00";
             using (_context = new MyContext())
             {
-                foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
-                {
-                    MaterialListBoxItem listBox = new MaterialListBoxItem();
-                    listBox.Text = item.Sembol;
-                    lstEtfList.Items.Add(listBox);
-
-                }
-
-                foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
-                {
-                    cmbByfAdi.Items.Add(item.Sembol);
-                }
+                FormHelper.LoadEtfSymbols(_context, lstEtfList, cmbByfAdi);
             }
 
-            ButonDurumu(true, false, false, false);
+            FormHelper.SetButtonVisibility(btnEkle, btnGuncelle, btnSil, btnReset, true, false, false, false);
 
-            lstvTemettuList.View = View.Details;
-            lstvTemettuList.FullRowSelect = true;
-            lstvTemettuList.GridLines = true;
-            lstvTemettuList.Scrollable = true;
+            FormHelper.ConfigureListView(lstvTemettuList);
 
             lstvTemettuList.Columns.Add("Id", 0);
             lstvTemettuList.Columns.Add("Sembol", 120);
@@ -175,10 +162,40 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void ButonDurumu(bool ekle, bool guncelle, bool sil, bool reset)
         {
-            btnEkle.Visible = ekle;
-            btnGuncelle.Visible = guncelle;
-            btnSil.Visible = sil;
-            btnReset.Visible = reset;
+            FormHelper.SetButtonVisibility(btnEkle, btnGuncelle, btnSil, btnReset, ekle, guncelle, sil, reset);
+        }
+
+        private bool ValidateTemettuInput(string etfAdi, int lotSayisi, decimal brutTutar, decimal islemUcreti)
+        {
+            if (etfAdi == "")
+            {
+                MessageBox.Show("Lütfen bir ETF seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            if (lotSayisi <= 0)
+            {
+                MessageBox.Show("Lütfen geçerli bir lot sayısı giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            if (brutTutar <= 0)
+            {
+                MessageBox.Show("Lütfen geçerli bir net tutar giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            if (islemUcreti < 0)
+            {
+                MessageBox.Show("Lütfen geçerli bir işlem ücreti giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            return true;
+        }
+
+        private void ResetTemettuForm()
+        {
+            FormHelper.ResetComboAndDate(cmbByfAdi, dtAlisTarihi);
+            txtBrutTutar.Text = "0,00";
+            txtIslemUcreti.Text = "0,00";
+            txtLotSayisi.ResetText();
         }
 
         private void btnEkle_Click(object sender, EventArgs e)
@@ -186,32 +203,11 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             var etfAdi = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
             var brutTutar = txtBrutTutar.Text == "" ? 0 : Convert.ToDecimal(txtBrutTutar.Text);
-
             var islemUcreti = txtIslemUcreti.Text == "" ? 0 : Convert.ToDecimal(txtIslemUcreti.Text);
             var lotSayisi = txtLotSayisi.Text == "" ? 0 : Convert.ToInt32(txtLotSayisi.Text);
 
-            if (etfAdi == "")
-            {
-                MessageBox.Show("Lütfen bir ETF seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!ValidateTemettuInput(etfAdi, lotSayisi, brutTutar, islemUcreti))
                 return;
-            }
-            if (lotSayisi <= 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir lot sayısı giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            if (brutTutar <= 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir net tutar giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (islemUcreti < 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir işlem ücreti giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
 
             using (_context = new MyContext())
             {
@@ -229,13 +225,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 _context.SaveChanges();
                 MessageBox.Show("Temettü bilgisi başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-
-                cmbByfAdi.SelectedIndex = -1;
-                cmbByfAdi.Text = "";
-                dtAlisTarihi.Value = DateTime.Now;
-                txtBrutTutar.Text = "0,00";
-                txtIslemUcreti.Text = "0,00";
-                txtLotSayisi.ResetText();
+                ResetTemettuForm();
                 //TemettuList();
                 lstvTemettuList.Items.Clear();
             }
@@ -246,32 +236,11 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             var etfAdi = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
             var brutTutar = txtBrutTutar.Text == "" ? 0 : Convert.ToDecimal(txtBrutTutar.Text);
-
             var islemUcreti = txtIslemUcreti.Text == "" ? 0 : Convert.ToDecimal(txtIslemUcreti.Text);
             var lotSayisi = txtLotSayisi.Text == "" ? 0 : Convert.ToInt32(txtLotSayisi.Text);
 
-            if (etfAdi == "")
-            {
-                MessageBox.Show("Lütfen bir ETF seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!ValidateTemettuInput(etfAdi, lotSayisi, brutTutar, islemUcreti))
                 return;
-            }
-            if (lotSayisi <= 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir lot sayısı giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            if (brutTutar <= 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir net tutar giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (islemUcreti < 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir işlem ücreti giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
 
             using (_context = new MyContext())
             {
@@ -299,14 +268,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
                 }
 
-
-
-                cmbByfAdi.SelectedIndex = -1;
-                cmbByfAdi.Text = "";
-                dtAlisTarihi.Value = DateTime.Now;
-                txtBrutTutar.Text = "0,00";
-                txtIslemUcreti.Text = "0,00";
-                txtLotSayisi.ResetText();
+                ResetTemettuForm();
                 TemettuDetailList(result.EtfAdi);
             }
         }
@@ -349,12 +311,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void btnReset_Click(object sender, EventArgs e)
         {
-            cmbByfAdi.SelectedIndex = -1;
-            cmbByfAdi.Text = "";
-            dtAlisTarihi.Value = DateTime.Now;
-            txtBrutTutar.Text = "0,00";
-            txtIslemUcreti.Text = "0,00";
-            txtLotSayisi.ResetText();
+            ResetTemettuForm();
             ButonDurumu(true, false, false, false);
         }
 
@@ -383,12 +340,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                     _context.SaveChanges();
                     MessageBox.Show("Temettü bilgisi başarıyla silindi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                cmbByfAdi.SelectedIndex = -1;
-                cmbByfAdi.Text = "";
-                dtAlisTarihi.Value = DateTime.Now;
-                txtBrutTutar.Text = "0,00";
-                txtIslemUcreti.Text = "0,00";
-                txtLotSayisi.ResetText();
+                ResetTemettuForm();
                 TemettuDetailList(result.EtfAdi);
                 ButonDurumu(true, false, false, false);
             }
