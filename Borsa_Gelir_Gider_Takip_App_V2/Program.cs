@@ -8,9 +8,29 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (sender, e) =>
+            {
+                MessageBox.Show(
+                    "Beklenmeyen bir hata oluştu: " + e.Exception.Message,
+                    "Hata",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            };
+            AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
+            {
+                if (e.ExceptionObject is Exception ex)
+                {
+                    MessageBox.Show(
+                        "Kritik bir hata oluştu: " + ex.Message,
+                        "Kritik Hata",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            };
+
             Application.Run(new MainPanel());
         }
     }

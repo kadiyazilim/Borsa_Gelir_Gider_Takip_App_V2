@@ -51,18 +51,25 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void GetList()
         {
-            lstEtfListesi.Items.Clear();
-            var etfNames = db.EtfAdis.OrderBy(p => p.Sembol).ToList();
-
-            foreach (var item in etfNames)
+            try
             {
-                var listItem = new ListViewItem();
-                listItem.Tag = item.Id;
-                listItem.Text = item.Sembol;
-                listItem.SubItems.Add(item.Isim);
-                listItem.SubItems.Add(item.HedefSayi.ToString());
+                lstEtfListesi.Items.Clear();
+                var etfNames = db.EtfAdis.OrderBy(p => p.Sembol).ToList();
 
-                lstEtfListesi.Items.Add(listItem);
+                foreach (var item in etfNames)
+                {
+                    var listItem = new ListViewItem();
+                    listItem.Tag = item.Id;
+                    listItem.Text = item.Sembol;
+                    listItem.SubItems.Add(item.Isim);
+                    listItem.SubItems.Add(item.HedefSayi.ToString());
+
+                    lstEtfListesi.Items.Add(listItem);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("ETF listesi yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -70,27 +77,39 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             var etfname = txtEtfAdi.Text;
             var etfsembol = txtEtfSembol.Text.ToUpper();
-            var etfhedefsayi = txtHedef;
 
             if (!string.IsNullOrEmpty(etfname) && !string.IsNullOrEmpty(etfsembol))
             {
-                var existingEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == etfsembol);
-                if (existingEtf != null)
+                if (!int.TryParse(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text, out int hedefSayi))
                 {
-                    MessageBox.Show("Bu sembole sahip bir ETF zaten mevcut.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Hedef sayı geçerli bir tam sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
-                var newEtf = new EntityFramework.Models.EtfAdi
+                try
                 {
-                    Isim = etfname,
-                    Sembol = etfsembol,
-                    HedefSayi = Convert.ToInt32(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text)
-                };
-                db.EtfAdis.Add(newEtf);
-                db.SaveChanges();
-                MessageBox.Show($"{etfsembol} adlı ETF başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                GetList();
+                    var existingEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == etfsembol);
+                    if (existingEtf != null)
+                    {
+                        MessageBox.Show("Bu sembole sahip bir ETF zaten mevcut.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    var newEtf = new EntityFramework.Models.EtfAdi
+                    {
+                        Isim = etfname,
+                        Sembol = etfsembol,
+                        HedefSayi = hedefSayi
+                    };
+                    db.EtfAdis.Add(newEtf);
+                    db.SaveChanges();
+                    MessageBox.Show($"{etfsembol} adlı ETF başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    GetList();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("ETF eklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
             else
             {
@@ -102,21 +121,43 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             var etfname = txtEtfAdi.Text;
             var etfsembol = txtEtfSembol.Text;
-            var etfhedefsayi = txtHedef;
 
             if (!string.IsNullOrEmpty(etfname) && !string.IsNullOrEmpty(etfsembol))
             {
-                int selectedId = Convert.ToInt32(lstEtfListesi.SelectedItems[0].Tag);
-                var etfToUpdate = db.EtfAdis.FirstOrDefault(p => p.Id == selectedId);
-                if (etfToUpdate != null)
+                if (lstEtfListesi.SelectedItems.Count == 0)
                 {
-                    etfToUpdate.Isim = etfname;
-                    etfToUpdate.Sembol = etfsembol;
-                    etfToUpdate.HedefSayi = Convert.ToInt32(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text);
-                    db.SaveChanges();
+                    MessageBox.Show("Lütfen güncellenecek ETF'yi seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-                    MessageBox.Show($"{etfsembol} adlı ETF başarıyla güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    GetList();
+                if (!int.TryParse(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text, out int hedefSayi))
+                {
+                    MessageBox.Show("Hedef sayı geçerli bir tam sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                try
+                {
+                    int selectedId = Convert.ToInt32(lstEtfListesi.SelectedItems[0].Tag);
+                    var etfToUpdate = db.EtfAdis.FirstOrDefault(p => p.Id == selectedId);
+                    if (etfToUpdate != null)
+                    {
+                        etfToUpdate.Isim = etfname;
+                        etfToUpdate.Sembol = etfsembol;
+                        etfToUpdate.HedefSayi = hedefSayi;
+                        db.SaveChanges();
+
+                        MessageBox.Show($"{etfsembol} adlı ETF başarıyla güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        GetList();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Güncellenecek ETF bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("ETF güncellenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             else
@@ -132,13 +173,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             if (sembol.Count == 0)
                 return;
 
+            try
+            {
+                var selectedEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == sembol[0].Text);
+                if (selectedEtf == null)
+                {
+                    MessageBox.Show("Seçilen ETF veritabanında bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-            var selectedEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == sembol[0].Text);
-
-            txtEtfAdi.Text = selectedEtf.Isim;
-            txtEtfSembol.Text = selectedEtf.Sembol;
-            txtHedef.Text = selectedEtf.HedefSayi.ToString();
-            btnStatus(false, true, true, true);
+                txtEtfAdi.Text = selectedEtf.Isim;
+                txtEtfSembol.Text = selectedEtf.Sembol;
+                txtHedef.Text = selectedEtf.HedefSayi.ToString();
+                btnStatus(false, true, true, true);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("ETF bilgisi yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnSil_Click(object sender, EventArgs e)
@@ -146,19 +198,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             var sembol = lstEtfListesi.SelectedItems;
             if (sembol.Count == 0)
                 return;
-            var selectedEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == sembol[0].Text);
-            if (selectedEtf != null)
+
+            try
             {
+                var selectedEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == sembol[0].Text);
+                if (selectedEtf == null)
+                {
+                    MessageBox.Show("Silinecek ETF bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 var confirmResult = MessageBox.Show($"'{selectedEtf.Sembol}' adlı ETF'yi silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (confirmResult == DialogResult.Yes)
                 {
                     db.EtfDetays.RemoveRange(db.EtfDetays.Where(p => p.EtfAdi == selectedEtf.Sembol));
-                    db.SaveChanges();
                     db.Temettus.RemoveRange(db.Temettus.Where(p => p.EtfAdi == selectedEtf.Sembol));
-                    db.SaveChanges();
                     db.EtfAdis.Remove(selectedEtf);
-
                     db.SaveChanges();
+
                     MessageBox.Show($"{selectedEtf.Sembol} adlı ETF başarıyla silindi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     GetList();
                     txtEtfAdi.Clear();
@@ -166,6 +223,10 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                     txtHedef.ResetText();
                     btnStatus(true, false, false, false);
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("ETF silinirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
