@@ -1,5 +1,6 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context;
 using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models;
+using Borsa_Gelir_Gider_Takip_App_V2.Helpers;
 using Borsa_Gelir_Gider_Takip_App_V2.ViewModels;
 using MaterialSkin;
 using System.Data;
@@ -49,7 +50,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             using (_context = new MyContext())
             {
-                var result = _context.EtfAdis.FirstOrDefault(p => p.Sembol == getItem);
+                var result = FormHelper.FindEtfBySymbol(_context, getItem);
                 if (result != null)
                 {
                     EtfDetailList(result.Sembol);
@@ -70,27 +71,12 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             lstEtfList.BackColor = Color.FromArgb(63, 63, 70);
             using (_context = new MyContext())
             {
-                foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
-                {
-                    MaterialListBoxItem listBox = new MaterialListBoxItem();
-                    listBox.Text = item.Sembol;
-                    lstEtfList.Items.Add(listBox);
-
-                }
-
-                foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
-                {
-                    cmbByfAdi.Items.Add(item.Sembol);
-                }
+                FormHelper.LoadEtfSymbols(_context, lstEtfList, cmbByfAdi);
             }
 
-            ButonDurumu(true, false, false, false);
+            FormHelper.SetButtonVisibility(btnEkle, btnGuncelle, btnSil, btnReset, true, false, false, false);
 
-            lstvDetailList.View = View.Details;
-            lstvDetailList.FullRowSelect = true;
-            lstvDetailList.GridLines = true;
-            lstvDetailList.Scrollable = true;
-
+            FormHelper.ConfigureListView(lstvDetailList);
 
             lstvDetailList.Columns.Add("Id", 0);
             lstvDetailList.Columns.Add("Sembol", 80);
@@ -311,10 +297,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void ButonDurumu(bool ekle, bool guncelle, bool sil, bool reset)
         {
-            btnEkle.Visible = ekle;
-            btnGuncelle.Visible = guncelle;
-            btnSil.Visible = sil;
-            btnReset.Visible = reset;
+            FormHelper.SetButtonVisibility(btnEkle, btnGuncelle, btnSil, btnReset, ekle, guncelle, sil, reset);
         }
 
         private void btnSil_Click(object sender, EventArgs e)
@@ -391,16 +374,11 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void ResetForm()
         {
-            cmbByfAdi.SelectedIndex = -1;
-            cmbByfAdi.Text = "";
-            dtAlisTarihi.Value = DateTime.Now;
+            FormHelper.ResetComboAndDate(cmbByfAdi, dtAlisTarihi);
             txtAlinanAdet.ResetText();
             txtAdetFiyati.Text = "0,00";
             txtKomisyon.Text = "0,00";
-            btnEkle.Visible = true;
-            btnGuncelle.Visible = false;
-            btnSil.Visible = false;
-            btnReset.Visible = false;
+            FormHelper.SetButtonVisibility(btnEkle, btnGuncelle, btnSil, btnReset, true, false, false, false);
         }
 
         private void chkTemettu_CheckedChanged(object sender, EventArgs e)

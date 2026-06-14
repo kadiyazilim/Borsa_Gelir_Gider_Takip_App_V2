@@ -1,4 +1,5 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context;
+using Borsa_Gelir_Gider_Takip_App_V2.Helpers;
 using System.Data;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
@@ -43,10 +44,7 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void btnStatus(bool ekle, bool guncelle, bool sil, bool reset)
         {
-            btnEkle.Visible = ekle;
-            btnGuncelle.Visible = guncelle;
-            btnSil.Visible = sil;
-            btnReset.Visible = reset;
+            FormHelper.SetButtonVisibility(btnEkle, btnGuncelle, btnSil, btnReset, ekle, guncelle, sil, reset);
         }
 
         private void GetList()

@@ -1,4 +1,5 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context;
+using Borsa_Gelir_Gider_Takip_App_V2.Helpers;
 using Borsa_Gelir_Gider_Takip_App_V2.UserControls;
 using Microsoft.Data.Sqlite;
 using ReaLTaiizor.Enum.Metro;
@@ -27,80 +28,27 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
 
         private void MainPanel_Load(object sender, EventArgs e)
         {
-
-            if (!pnlMainPanel.Controls.Contains(ucMainPanel.Instance))
-            {
-                pnlMainPanel.Controls.Add(ucMainPanel.Instance);
-                ucMainPanel.Instance.Dock = DockStyle.Fill;
-                ucMainPanel.Instance.BringToFront();
-            }
-            else
-            {
-                ucMainPanel.Instance.BringToFront();
-            }
+            NavigationHelper.ShowUserControl(pnlMainPanel, ucMainPanel.Instance, clearExisting: false);
         }
+
         private void btnPanel_Click(object sender, EventArgs e)
         {
-            if (!pnlMainPanel.Controls.Contains(ucMainPanel.Instance))
-            {
-                pnlMainPanel.Controls.Clear(); // Clear previous controls if needed
-                pnlMainPanel.Controls.Add(ucMainPanel.Instance);
-                ucMainPanel.Instance.Dock = DockStyle.Fill;
-                ucMainPanel.Instance.BringToFront();
-            }
-
-            else
-            {
-                ucMainPanel.Instance.BringToFront();
-            }
+            NavigationHelper.ShowUserControl(pnlMainPanel, ucMainPanel.Instance);
         }
 
         private void btnEtfListesi_Click(object sender, EventArgs e)
         {
-            if (!pnlMainPanel.Controls.Contains(ucEtfListesi.Instance))
-            {
-                pnlMainPanel.Controls.Clear(); // Clear previous controls if needed
-                pnlMainPanel.Controls.Add(ucEtfListesi.Instance);
-                ucEtfListesi.Instance.Dock = DockStyle.Fill;
-                ucEtfListesi.Instance.BringToFront();
-            }
-
-            else
-            {
-                ucEtfListesi.Instance.BringToFront();
-            }
+            NavigationHelper.ShowUserControl(pnlMainPanel, ucEtfListesi.Instance);
         }
 
         private void btnEtfAlimlari_Click(object sender, EventArgs e)
         {
-            if (!pnlMainPanel.Controls.Contains(ucEtfAlimListesi.Instance))
-            {
-                pnlMainPanel.Controls.Clear(); // Clear previous controls if needed
-                pnlMainPanel.Controls.Add(ucEtfAlimListesi.Instance);
-                ucEtfAlimListesi.Instance.Dock = DockStyle.Fill;
-                ucEtfAlimListesi.Instance.BringToFront();
-            }
-
-            else
-            {
-                ucEtfAlimListesi.Instance.BringToFront();
-            }
+            NavigationHelper.ShowUserControl(pnlMainPanel, ucEtfAlimListesi.Instance);
         }
 
         private void btnTemettuAlimleri_Click(object sender, EventArgs e)
         {
-            if (!pnlMainPanel.Controls.Contains(ucTemettuler.Instance))
-            {
-                pnlMainPanel.Controls.Clear(); // Clear previous controls if needed
-                pnlMainPanel.Controls.Add(ucTemettuler.Instance);
-                ucTemettuler.Instance.Dock = DockStyle.Fill;
-                ucTemettuler.Instance.BringToFront();
-            }
-
-            else
-            {
-                ucTemettuler.Instance.BringToFront();
-            }
+            NavigationHelper.ShowUserControl(pnlMainPanel, ucTemettuler.Instance);
         }
 
         private void btnAyarlar_Click(object sender, EventArgs e)
