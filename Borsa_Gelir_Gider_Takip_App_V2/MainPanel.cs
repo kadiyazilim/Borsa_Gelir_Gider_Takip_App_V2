@@ -21,8 +21,14 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
             lostForm.MaximizeBox = false;
             lostForm.Sizable = false;
             lostForm.ShowIcon = true;
-            _context.Database.EnsureCreated();
-
+            try
+            {
+                _context.Database.EnsureCreated();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Veritabanı oluşturulurken hata oluştu: " + ex.Message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void MainPanel_Load(object sender, EventArgs e)
@@ -105,17 +111,23 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
 
         private void btnAyarlar_Click(object sender, EventArgs e)
         {
-            using (var source = new SqliteConnection("Data Source=BorsaTakipDB.db;"))
+            try
             {
-                using (var connection = new SqliteConnection("Data Source=Yedek.db;"))
+                using (var source = new SqliteConnection("Data Source=BorsaTakipDB.db;"))
                 {
-                    source.Open();
-                    connection.Open();
-                    
-                    source.BackupDatabase(connection,"main","main");
-                    source.Close();
-                    connection.Close();
+                    using (var connection = new SqliteConnection("Data Source=Yedek.db;"))
+                    {
+                        source.Open();
+                        connection.Open();
+
+                        source.BackupDatabase(connection, "main", "main");
+                    }
                 }
+                MessageBox.Show("Yedekleme başarıyla tamamlandı.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Yedekleme sırasında hata oluştu: " + ex.Message, "Yedekleme Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

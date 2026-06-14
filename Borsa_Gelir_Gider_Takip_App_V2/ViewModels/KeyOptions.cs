@@ -13,23 +13,31 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.ViewModels
             if (char.IsDigit(e.KeyChar) || e.KeyChar == 45)
             {
                 TextBox t = (TextBox)sender;
-                int cursorPosition = t.Text.Length - t.SelectionStart;      // Text in the box and Cursor position
+                int cursorPosition = t.Text.Length - t.SelectionStart;
 
-                if (e.KeyChar == 45)
-                    t.Text = t.Text[0] == 45 ? t.Text = t.Text[1..] : "-" + t.Text;
-                else
-                    if (t.Text.Length < 20)
-                    t.Text = (decimal.Parse(t.Text.Insert(t.SelectionStart, e.KeyChar.ToString())
-                                            .Replace(",", "").Replace(".", "")) / 100).ToString("N2");
+                try
+                {
+                    if (e.KeyChar == 45)
+                        t.Text = t.Text[0] == 45 ? t.Text = t.Text[1..] : "-" + t.Text;
+                    else
+                        if (t.Text.Length < 20)
+                        t.Text = (decimal.Parse(t.Text.Insert(t.SelectionStart, e.KeyChar.ToString())
+                                                .Replace(",", "").Replace(".", "")) / 100).ToString("N2");
 
-                t.SelectionStart = (t.Text.Length - cursorPosition < 0 ? 0 : t.Text.Length - cursorPosition);
+                    t.SelectionStart = (t.Text.Length - cursorPosition < 0 ? 0 : t.Text.Length - cursorPosition);
+                }
+                catch (FormatException)
+                {
+                    t.Text = 0.ToString("N2");
+                    t.SelectionStart = t.Text.Length;
+                }
             }
             e.Handled = true;
         }
 
         public static void KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Back || e.KeyCode == Keys.Delete)     // Deals with BackSpace e Delete keys
+            if (e.KeyCode == Keys.Back || e.KeyCode == Keys.Delete)
             {
                 TextBox t = (TextBox)sender;
                 int cursorPosition = t.Text.Length - t.SelectionStart;
@@ -39,9 +47,17 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.ViewModels
 
                 if (Left.Length > 0)
                 {
-                    Left = Left.Remove(Left.Length - 1);                            // Take out the rightmost digit
-                    t.Text = (decimal.Parse(Left + Right) / 100).ToString("N2");
-                    t.SelectionStart = (t.Text.Length - cursorPosition < 0 ? 0 : t.Text.Length - cursorPosition);
+                    Left = Left.Remove(Left.Length - 1);
+                    try
+                    {
+                        t.Text = (decimal.Parse(Left + Right) / 100).ToString("N2");
+                        t.SelectionStart = (t.Text.Length - cursorPosition < 0 ? 0 : t.Text.Length - cursorPosition);
+                    }
+                    catch (FormatException)
+                    {
+                        t.Text = 0.ToString("N2");
+                        t.SelectionStart = t.Text.Length;
+                    }
                 }
                 e.Handled = true;
             }

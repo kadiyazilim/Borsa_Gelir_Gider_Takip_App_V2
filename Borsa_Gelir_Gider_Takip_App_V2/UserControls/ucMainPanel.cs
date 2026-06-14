@@ -34,44 +34,48 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
         private void Data()
         {
-
-            using (_context = new MyContext())
+            try
             {
-                var etfListesi = _context.EtfAdis.ToList();
-                var etfDetay = _context.EtfDetays.ToList();
-                var temettuListesi = _context.Temettus.ToList();
-
-
-                ucRapor[] ucRapors = new ucRapor[etfListesi.Count];
-
-                for (int i = 0; i < ucRapors.Length; i++)
+                using (_context = new MyContext())
                 {
-                    ucRapors[i] = new ucRapor();
-                    ucRapors[i].EtfAdi = etfListesi[i].Sembol;
+                    var etfListesi = _context.EtfAdis.ToList();
+                    var etfDetay = _context.EtfDetays.ToList();
+                    var temettuListesi = _context.Temettus.ToList();
 
-                    ucRapors[i].LotAdedi = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.AlinanAdet).ToString();
-                    ucRapors[i].ToplamOdenen = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.ToplamFiyat).ToString();
-                    ucRapors[i].ToplamTemettuGeliri = temettuListesi.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.ToplamTutar).ToString();
+                    ucRapor[] ucRapors = new ucRapor[etfListesi.Count];
 
-                    //var degerBul = etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet);
+                    for (int i = 0; i < ucRapors.Length; i++)
+                    {
+                        ucRapors[i] = new ucRapor();
+                        ucRapors[i].EtfAdi = etfListesi[i].Sembol;
 
+                        var toplamFiyat = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.ToplamFiyat);
+                        var alinanAdet = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.AlinanAdet);
 
-                    if (ucRapors[i].LotAdedi == 0.ToString())
-                        ucRapors[i].OrtalamaMaliyet = 0.ToString();
-                    else if ((etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet)).ToString().Length <= 4)
-                        ucRapors[i].OrtalamaMaliyet = (etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet)).ToString();
-                    else
-                        ucRapors[i].OrtalamaMaliyet = (etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.ToplamFiyat) / etfDetay.Where(p => p.EtfAdi == ucRapors[i].EtfAdi).Sum(x => x.AlinanAdet)).ToString().Substring(0, 5);
+                        ucRapors[i].LotAdedi = alinanAdet.ToString();
+                        ucRapors[i].ToplamOdenen = toplamFiyat.ToString();
+                        ucRapors[i].ToplamTemettuGeliri = temettuListesi.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.ToplamTutar).ToString();
 
-                    ucRapors[i].TemettuileAlinan = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.TemettuileAlınan).ToString();
-                    if (ucRapors[i].Controls.Count < 0)
-                        flwRaporPanel.Controls.Clear();
-                    else
+                        if (alinanAdet == 0)
+                        {
+                            ucRapors[i].OrtalamaMaliyet = 0.ToString();
+                        }
+                        else
+                        {
+                            var ortalama = toplamFiyat / alinanAdet;
+                            var ortalamaStr = ortalama.ToString();
+                            ucRapors[i].OrtalamaMaliyet = ortalamaStr.Length <= 4 ? ortalamaStr : ortalamaStr.Substring(0, 5);
+                        }
+
+                        ucRapors[i].TemettuileAlinan = etfDetay.Where(p => p.EtfAdi == etfListesi[i].Sembol).Sum(x => x.TemettuileAlınan).ToString();
                         flwRaporPanel.Controls.Add(ucRapors[i]);
+                    }
                 }
-
             }
-
+            catch (Exception ex)
+            {
+                MessageBox.Show("Rapor verileri yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

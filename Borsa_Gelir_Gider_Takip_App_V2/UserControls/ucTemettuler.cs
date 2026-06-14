@@ -67,20 +67,26 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             txtBrutTutar.Text = "0,00";
 
             txtIslemUcreti.Text = "0,00";
-            using (_context = new MyContext())
+            try
             {
-                foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
+                using (_context = new MyContext())
                 {
-                    MaterialListBoxItem listBox = new MaterialListBoxItem();
-                    listBox.Text = item.Sembol;
-                    lstEtfList.Items.Add(listBox);
+                    foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
+                    {
+                        MaterialListBoxItem listBox = new MaterialListBoxItem();
+                        listBox.Text = item.Sembol;
+                        lstEtfList.Items.Add(listBox);
+                    }
 
+                    foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
+                    {
+                        cmbByfAdi.Items.Add(item.Sembol);
+                    }
                 }
-
-                foreach (var item in _context.EtfAdis.OrderBy(p => p.Sembol).ToList())
-                {
-                    cmbByfAdi.Items.Add(item.Sembol);
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Temetü listesi yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             ButonDurumu(true, false, false, false);
@@ -103,7 +109,6 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         #region Etf ye göre temettülerin listelenmesi
         private void TemettuDetailList(object getItem)
         {
-
             if (getItem == null)
             {
                 MessageBox.Show("Seçilen Temettü alımı listede bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -111,33 +116,32 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             }
             lstvTemettuList.Items.Clear();
 
-            using (_context = new MyContext())
+            try
             {
-                var result = _context.Temettus.Where(p => p.EtfAdi == getItem).OrderByDescending(p => p.Tarih).ToList();
-                if (result.Count > 0)
+                using (_context = new MyContext())
                 {
-                    foreach (var item in result)
+                    var result = _context.Temettus.Where(p => p.EtfAdi == getItem).OrderByDescending(p => p.Tarih).ToList();
+                    if (result.Count > 0)
                     {
-                        var listItemText = new ListViewItem(item.Id.ToString());
-                        listItemText.Text = item.Id.ToString();
-                        listItemText.SubItems.Add(item.EtfAdi);
-                        listItemText.SubItems.Add(item.Tarih.ToString("dd MMMM yyyy"));
-                        listItemText.SubItems.Add("$ " + item.NetTutar.ToString("N2"));
-                        listItemText.SubItems.Add("$ " + item.ToplamTutar.ToString("N2"));
-                        listItemText.SubItems.Add("$ " + item.IslemUcreti.ToString("N2"));
-                        listItemText.SubItems.Add(item.LotSayisi.ToString());
-                        lstvTemettuList.Items.Add(listItemText);
+                        foreach (var item in result)
+                        {
+                            var listItemText = new ListViewItem(item.Id.ToString());
+                            listItemText.Text = item.Id.ToString();
+                            listItemText.SubItems.Add(item.EtfAdi);
+                            listItemText.SubItems.Add(item.Tarih.ToString("dd MMMM yyyy"));
+                            listItemText.SubItems.Add("$ " + item.NetTutar.ToString("N2"));
+                            listItemText.SubItems.Add("$ " + item.ToplamTutar.ToString("N2"));
+                            listItemText.SubItems.Add("$ " + item.IslemUcreti.ToString("N2"));
+                            listItemText.SubItems.Add(item.LotSayisi.ToString());
+                            lstvTemettuList.Items.Add(listItemText);
+                        }
                     }
                 }
-                else
-                {
-                    MessageBox.Show("Seçilen alım listede bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
             }
-
-
+            catch (Exception ex)
+            {
+                MessageBox.Show("Temettü detayları yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         #endregion
 
@@ -184,17 +188,29 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         private void btnEkle_Click(object sender, EventArgs e)
         {
             var etfAdi = cmbByfAdi.Text;
-            var alisTarihi = dtAlisTarihi.Value;
-            var brutTutar = txtBrutTutar.Text == "" ? 0 : Convert.ToDecimal(txtBrutTutar.Text);
-
-            var islemUcreti = txtIslemUcreti.Text == "" ? 0 : Convert.ToDecimal(txtIslemUcreti.Text);
-            var lotSayisi = txtLotSayisi.Text == "" ? 0 : Convert.ToInt32(txtLotSayisi.Text);
-
             if (etfAdi == "")
             {
                 MessageBox.Show("Lütfen bir ETF seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+
+            if (!decimal.TryParse(txtBrutTutar.Text, out decimal brutTutar))
+            {
+                MessageBox.Show("Brüt tutar geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!decimal.TryParse(txtIslemUcreti.Text, out decimal islemUcreti))
+                islemUcreti = 0;
+
+            if (!int.TryParse(string.IsNullOrEmpty(txtLotSayisi.Text) ? "0" : txtLotSayisi.Text, out int lotSayisi))
+            {
+                MessageBox.Show("Lot sayısı geçerli bir tam sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var alisTarihi = dtAlisTarihi.Value;
+
             if (lotSayisi <= 0)
             {
                 MessageBox.Show("Lütfen geçerli bir lot sayısı giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -205,56 +221,71 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 MessageBox.Show("Lütfen geçerli bir net tutar giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-
             if (islemUcreti < 0)
             {
                 MessageBox.Show("Lütfen geçerli bir işlem ücreti giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-
-            using (_context = new MyContext())
+            try
             {
-                var netTutar = brutTutar - islemUcreti;
-                var newTemettu = new Temettu
+                using (_context = new MyContext())
                 {
-                    EtfAdi = etfAdi,
-                    Tarih = alisTarihi,
-                    NetTutar = netTutar,
-                    ToplamTutar = brutTutar,
-                    IslemUcreti = islemUcreti,
-                    LotSayisi = lotSayisi
-                };
-                _context.Temettus.Add(newTemettu);
-                _context.SaveChanges();
-                MessageBox.Show("Temettü bilgisi başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    var netTutar = brutTutar - islemUcreti;
+                    var newTemettu = new Temettu
+                    {
+                        EtfAdi = etfAdi,
+                        Tarih = alisTarihi,
+                        NetTutar = netTutar,
+                        ToplamTutar = brutTutar,
+                        IslemUcreti = islemUcreti,
+                        LotSayisi = lotSayisi
+                    };
+                    _context.Temettus.Add(newTemettu);
+                    _context.SaveChanges();
+                    MessageBox.Show("Temettü bilgisi başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-
-                cmbByfAdi.SelectedIndex = -1;
-                cmbByfAdi.Text = "";
-                dtAlisTarihi.Value = DateTime.Now;
-                txtBrutTutar.Text = "0,00";
-                txtIslemUcreti.Text = "0,00";
-                txtLotSayisi.ResetText();
-                //TemettuList();
-                lstvTemettuList.Items.Clear();
+                    cmbByfAdi.SelectedIndex = -1;
+                    cmbByfAdi.Text = "";
+                    dtAlisTarihi.Value = DateTime.Now;
+                    txtBrutTutar.Text = "0,00";
+                    txtIslemUcreti.Text = "0,00";
+                    txtLotSayisi.ResetText();
+                    lstvTemettuList.Items.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Temettü eklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void btnGuncelle_Click(object sender, EventArgs e)
         {
             var etfAdi = cmbByfAdi.Text;
-            var alisTarihi = dtAlisTarihi.Value;
-            var brutTutar = txtBrutTutar.Text == "" ? 0 : Convert.ToDecimal(txtBrutTutar.Text);
-
-            var islemUcreti = txtIslemUcreti.Text == "" ? 0 : Convert.ToDecimal(txtIslemUcreti.Text);
-            var lotSayisi = txtLotSayisi.Text == "" ? 0 : Convert.ToInt32(txtLotSayisi.Text);
-
             if (etfAdi == "")
             {
                 MessageBox.Show("Lütfen bir ETF seçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+
+            if (!decimal.TryParse(txtBrutTutar.Text, out decimal brutTutar))
+            {
+                MessageBox.Show("Brüt tutar geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!decimal.TryParse(txtIslemUcreti.Text, out decimal islemUcreti))
+                islemUcreti = 0;
+
+            if (!int.TryParse(string.IsNullOrEmpty(txtLotSayisi.Text) ? "0" : txtLotSayisi.Text, out int lotSayisi))
+            {
+                MessageBox.Show("Lot sayısı geçerli bir tam sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var alisTarihi = dtAlisTarihi.Value;
+
             if (lotSayisi <= 0)
             {
                 MessageBox.Show("Lütfen geçerli bir lot sayısı giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -265,27 +296,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 MessageBox.Show("Lütfen geçerli bir net tutar giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-
             if (islemUcreti < 0)
             {
                 MessageBox.Show("Lütfen geçerli bir işlem ücreti giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-
-            using (_context = new MyContext())
+            try
             {
-                var result = _context.Temettus.FirstOrDefault(p => p.Id.ToString() == _selectedTemettu);
+                using (_context = new MyContext())
+                {
+                    var result = _context.Temettus.FirstOrDefault(p => p.Id.ToString() == _selectedTemettu);
+                    if (result == null)
+                    {
+                        MessageBox.Show("Güncellenecek temettü bilgisi bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
 
-                if (result == null)
-                {
-                    MessageBox.Show("Güncellenecek temettü bilgisi bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-                else
-                {
                     var netTutar = brutTutar - islemUcreti;
-
                     result.EtfAdi = etfAdi;
                     result.Tarih = alisTarihi;
                     result.NetTutar = netTutar;
@@ -295,19 +323,20 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
                     _context.Temettus.Update(result);
                     _context.SaveChanges();
-                    MessageBox.Show("Temettü bilgisi başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Temettü bilgisi başarıyla güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+                    cmbByfAdi.SelectedIndex = -1;
+                    cmbByfAdi.Text = "";
+                    dtAlisTarihi.Value = DateTime.Now;
+                    txtBrutTutar.Text = "0,00";
+                    txtIslemUcreti.Text = "0,00";
+                    txtLotSayisi.ResetText();
+                    TemettuDetailList(result.EtfAdi);
                 }
-
-
-
-                cmbByfAdi.SelectedIndex = -1;
-                cmbByfAdi.Text = "";
-                dtAlisTarihi.Value = DateTime.Now;
-                txtBrutTutar.Text = "0,00";
-                txtIslemUcreti.Text = "0,00";
-                txtLotSayisi.ResetText();
-                TemettuDetailList(result.EtfAdi);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Temettü güncellenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -327,23 +356,36 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                 return;
             ButonDurumu(false, true, true, true);
             _selectedTemettu = getItem[0].SubItems[0].Text;
-            using (_context = new MyContext())
+
+            if (!int.TryParse(getItem[0].SubItems[0].Text, out int temettuId))
             {
-                var result = _context.Temettus.Find(Convert.ToInt32(getItem[0].SubItems[0].Text));
-                if (result != null)
+                MessageBox.Show("Seçilen temettü bilgisi geçersiz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            try
+            {
+                using (_context = new MyContext())
                 {
-                    _selectedTemettu = result.Id.ToString();
-                    cmbByfAdi.Text = result.EtfAdi;
-                    dtAlisTarihi.Value = result.Tarih;
-                    txtBrutTutar.Text = result.NetTutar.ToString("N2");
-                    txtIslemUcreti.Text = result.IslemUcreti.ToString("N2");
-                    txtLotSayisi.Text = result.LotSayisi.ToString();
+                    var result = _context.Temettus.Find(temettuId);
+                    if (result != null)
+                    {
+                        _selectedTemettu = result.Id.ToString();
+                        cmbByfAdi.Text = result.EtfAdi;
+                        dtAlisTarihi.Value = result.Tarih;
+                        txtBrutTutar.Text = result.NetTutar.ToString("N2");
+                        txtIslemUcreti.Text = result.IslemUcreti.ToString("N2");
+                        txtLotSayisi.Text = result.LotSayisi.ToString();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Seçilen temettü bilgisi listede bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
-                else
-                {
-                    MessageBox.Show("Seçilen temettü bilgisi listede bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Temettü bilgisi yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -369,28 +411,36 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             var dialogResult = MessageBox.Show("Seçilen temettü bilgisi silinecektir. Onaylıyor musunuz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (dialogResult == DialogResult.No)
                 return;
-            using (_context = new MyContext())
+
+            try
             {
-                var result = _context.Temettus.FirstOrDefault(p => p.Id.ToString() == getTemettu);
-                if (result == null)
+                using (_context = new MyContext())
                 {
-                    MessageBox.Show("Silinecek temettü bilgisi bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-                else
-                {
+                    var result = _context.Temettus.FirstOrDefault(p => p.Id.ToString() == getTemettu);
+                    if (result == null)
+                    {
+                        MessageBox.Show("Silinecek temettü bilgisi bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    var etfAdi = result.EtfAdi;
                     _context.Temettus.Remove(result);
                     _context.SaveChanges();
                     MessageBox.Show("Temettü bilgisi başarıyla silindi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    cmbByfAdi.SelectedIndex = -1;
+                    cmbByfAdi.Text = "";
+                    dtAlisTarihi.Value = DateTime.Now;
+                    txtBrutTutar.Text = "0,00";
+                    txtIslemUcreti.Text = "0,00";
+                    txtLotSayisi.ResetText();
+                    TemettuDetailList(etfAdi);
+                    ButonDurumu(true, false, false, false);
                 }
-                cmbByfAdi.SelectedIndex = -1;
-                cmbByfAdi.Text = "";
-                dtAlisTarihi.Value = DateTime.Now;
-                txtBrutTutar.Text = "0,00";
-                txtIslemUcreti.Text = "0,00";
-                txtLotSayisi.ResetText();
-                TemettuDetailList(result.EtfAdi);
-                ButonDurumu(true, false, false, false);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Temettü silinirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
