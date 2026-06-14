@@ -185,10 +185,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             var etfAdi = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
-            var brutTutar = txtBrutTutar.Text == "" ? 0 : Convert.ToDecimal(txtBrutTutar.Text);
 
-            var islemUcreti = txtIslemUcreti.Text == "" ? 0 : Convert.ToDecimal(txtIslemUcreti.Text);
-            var lotSayisi = txtLotSayisi.Text == "" ? 0 : Convert.ToInt32(txtLotSayisi.Text);
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtBrutTutar.Text) ? "0" : txtBrutTutar.Text, out decimal brutTutar))
+            {
+                MessageBox.Show("Brüt tutar geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtIslemUcreti.Text) ? "0" : txtIslemUcreti.Text, out decimal islemUcreti))
+            {
+                MessageBox.Show("İşlem ücreti geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!int.TryParse(string.IsNullOrEmpty(txtLotSayisi.Text) ? "0" : txtLotSayisi.Text, out int lotSayisi))
+            {
+                MessageBox.Show("Lot sayısı geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             if (etfAdi == "")
             {
@@ -245,10 +259,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         {
             var etfAdi = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
-            var brutTutar = txtBrutTutar.Text == "" ? 0 : Convert.ToDecimal(txtBrutTutar.Text);
 
-            var islemUcreti = txtIslemUcreti.Text == "" ? 0 : Convert.ToDecimal(txtIslemUcreti.Text);
-            var lotSayisi = txtLotSayisi.Text == "" ? 0 : Convert.ToInt32(txtLotSayisi.Text);
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtBrutTutar.Text) ? "0" : txtBrutTutar.Text, out decimal brutTutar))
+            {
+                MessageBox.Show("Brüt tutar geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtIslemUcreti.Text) ? "0" : txtIslemUcreti.Text, out decimal islemUcreti))
+            {
+                MessageBox.Show("İşlem ücreti geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!int.TryParse(string.IsNullOrEmpty(txtLotSayisi.Text) ? "0" : txtLotSayisi.Text, out int lotSayisi))
+            {
+                MessageBox.Show("Lot sayısı geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             if (etfAdi == "")
             {
@@ -329,7 +357,9 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             _selectedTemettu = getItem[0].SubItems[0].Text;
             using (_context = new MyContext())
             {
-                var result = _context.Temettus.Find(Convert.ToInt32(getItem[0].SubItems[0].Text));
+                if (!int.TryParse(getItem[0].SubItems[0].Text, out int selectedId))
+                    return;
+                var result = _context.Temettus.Find(selectedId);
                 if (result != null)
                 {
                     _selectedTemettu = result.Id.ToString();

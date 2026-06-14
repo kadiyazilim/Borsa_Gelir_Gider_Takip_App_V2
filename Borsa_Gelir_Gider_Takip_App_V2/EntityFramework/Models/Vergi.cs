@@ -9,6 +9,6 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models
     public class Vergi
     {
         public int Id { get; set; }
-        public  MyProperty { get; set; }
+        public string MyProperty { get; set; }
     }
 }
