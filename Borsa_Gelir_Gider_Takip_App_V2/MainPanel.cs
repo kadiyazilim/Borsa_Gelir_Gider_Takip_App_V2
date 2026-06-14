@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 using ReaLTaiizor.Enum.Metro;
 using ReaLTaiizor.Enum.Poison;
 using ReaLTaiizor.Forms;
+using System.Configuration;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2
 {
@@ -105,9 +106,14 @@ namespace Borsa_Gelir_Gider_Takip_App_V2
 
         private void btnAyarlar_Click(object sender, EventArgs e)
         {
-            using (var source = new SqliteConnection("Data Source=BorsaTakipDB.db;"))
+            var sourceConnStr = ConfigurationManager.ConnectionStrings["BorsaTakipDB"]?.ConnectionString
+                ?? "Data Source=BorsaTakipDB.db;";
+            var backupConnStr = ConfigurationManager.ConnectionStrings["YedekDB"]?.ConnectionString
+                ?? "Data Source=Yedek.db;";
+
+            using (var source = new SqliteConnection(sourceConnStr))
             {
-                using (var connection = new SqliteConnection("Data Source=Yedek.db;"))
+                using (var connection = new SqliteConnection(backupConnStr))
                 {
                     source.Open();
                     connection.Open();

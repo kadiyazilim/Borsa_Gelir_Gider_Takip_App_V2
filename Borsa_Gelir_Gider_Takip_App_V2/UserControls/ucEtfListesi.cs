@@ -3,9 +3,10 @@ using System.Data;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 {
-    public partial class ucEtfListesi : UserControl
+    public partial class ucEtfListesi : UserControl, IDisposable
     {
         MyContext db = new MyContext();
+        private bool _disposed;
         private static ucEtfListesi _instance;
         public static ucEtfListesi Instance
         {
@@ -81,11 +82,17 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
                     return;
                 }
 
+                if (!int.TryParse(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text, out int hedefSayi))
+                {
+                    MessageBox.Show("Hedef sayı geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 var newEtf = new EntityFramework.Models.EtfAdi
                 {
                     Isim = etfname,
                     Sembol = etfsembol,
-                    HedefSayi = Convert.ToInt32(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text)
+                    HedefSayi = hedefSayi
                 };
                 db.EtfAdis.Add(newEtf);
                 db.SaveChanges();
@@ -106,13 +113,21 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
             if (!string.IsNullOrEmpty(etfname) && !string.IsNullOrEmpty(etfsembol))
             {
-                int selectedId = Convert.ToInt32(lstEtfListesi.SelectedItems[0].Tag);
+                if (!int.TryParse(lstEtfListesi.SelectedItems[0].Tag?.ToString(), out int selectedId))
+                    return;
+
+                if (!int.TryParse(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text, out int hedefSayi))
+                {
+                    MessageBox.Show("Hedef sayı geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 var etfToUpdate = db.EtfAdis.FirstOrDefault(p => p.Id == selectedId);
                 if (etfToUpdate != null)
                 {
                     etfToUpdate.Isim = etfname;
                     etfToUpdate.Sembol = etfsembol;
-                    etfToUpdate.HedefSayi = Convert.ToInt32(string.IsNullOrEmpty(txtHedef.Text) ? "0" : txtHedef.Text);
+                    etfToUpdate.HedefSayi = hedefSayi;
                     db.SaveChanges();
 
                     MessageBox.Show($"{etfsembol} adlı ETF başarıyla güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -134,6 +149,8 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
 
 
             var selectedEtf = db.EtfAdis.FirstOrDefault(p => p.Sembol == sembol[0].Text);
+            if (selectedEtf == null)
+                return;
 
             txtEtfAdi.Text = selectedEtf.Isim;
             txtEtfSembol.Text = selectedEtf.Sembol;
@@ -178,6 +195,24 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             btnGuncelle.Visible = false;
             btnEkle.Visible = true;
             btnReset.Visible = false;
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!_disposed)
+            {
+                if (disposing)
+                {
+                    db?.Dispose();
+                }
+                _disposed = true;
+            }
+        }
+
+        public new void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
         }
     }
 }

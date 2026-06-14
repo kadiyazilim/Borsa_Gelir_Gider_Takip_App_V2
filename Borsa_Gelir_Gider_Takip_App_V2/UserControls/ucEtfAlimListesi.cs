@@ -18,7 +18,6 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             }
         }
 
-        private readonly IDisposable resource = new System.IO.MemoryStream();
         MyContext _context;
 
         private string _getItem;
@@ -199,22 +198,42 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         private void btnEkle_Click(object sender, EventArgs e)
         {
             decimal toplamFiyat = 0;
-            var adetFiyat = Convert.ToDecimal(txtAdetFiyati.Text);
-            //var alinanAdetLot = Convert.ToInt32(txtAlinanAdet.Text);
             var etfAdi = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
-            var alinanAdet = txtAlinanAdet.Text == "" ? 0 : Convert.ToInt32(txtAlinanAdet.Text);
-            var adetFiyati = txtAdetFiyati.Text == "" ? 0 : Convert.ToDecimal(txtAdetFiyati.Text);
-            if (alinanAdet > 0)
+
+            if (!decimal.TryParse(txtAdetFiyati.Text, out decimal adetFiyat))
             {
-                toplamFiyat = Convert.ToDecimal(adetFiyat * alinanAdet);
+                MessageBox.Show("Adet fiyatı geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
-            var komisyon = txtKomisyon.Text == "" ? 0 : Convert.ToDecimal(txtKomisyon.Text);
-            var temettuileAlinan = txtTemettuileAlınan.Text == "" ? 0 : Convert.ToInt32(txtTemettuileAlınan.Text);
+            if (!int.TryParse(string.IsNullOrEmpty(txtAlinanAdet.Text) ? "0" : txtAlinanAdet.Text, out int alinanAdet))
+            {
+                MessageBox.Show("Alınan adet geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var adetFiyati = adetFiyat;
+            if (alinanAdet > 0)
+            {
+                toplamFiyat = adetFiyat * alinanAdet;
+            }
+
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtKomisyon.Text) ? "0" : txtKomisyon.Text, out decimal komisyon))
+            {
+                MessageBox.Show("Komisyon geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!int.TryParse(string.IsNullOrEmpty(txtTemettuileAlınan.Text) ? "0" : txtTemettuileAlınan.Text, out int temettuileAlinan))
+            {
+                MessageBox.Show("Temetü ile alınan geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             if (temettuileAlinan > 0)
             {
-                toplamFiyat = Convert.ToDecimal(adetFiyat * temettuileAlinan);
+                toplamFiyat = adetFiyat * temettuileAlinan;
             }
             if (etfAdi == "")
             {
@@ -254,16 +273,36 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
         #region Detay güncelleme işlemi
         private void btnGuncelle_Click(object sender, EventArgs e)
         {
-            var adetFiyat = Convert.ToDecimal(txtAdetFiyati.Text);
-            var alinanAdetLot = Convert.ToDecimal(txtAlinanAdet.Text);
-
             var etfName = cmbByfAdi.Text;
             var alisTarihi = dtAlisTarihi.Value;
-            var alinanAdet = txtAlinanAdet.Text == "" ? 0 : Convert.ToInt32(txtAlinanAdet.Text);
-            var adetFiyati = txtAdetFiyati.Text == "" ? 0 : Convert.ToDecimal(txtAdetFiyati.Text);
-            var toplamFiyat = Convert.ToDecimal(adetFiyat * alinanAdetLot);
-            var komisyon = txtKomisyon.Text == "" ? 0 : Convert.ToDecimal(txtKomisyon.Text);
-            var temettuileAlinan = txtTemettuileAlınan.Text == "" ? 0 : Convert.ToInt32(txtTemettuileAlınan.Text);
+
+            if (!decimal.TryParse(txtAdetFiyati.Text, out decimal adetFiyat))
+            {
+                MessageBox.Show("Adet fiyatı geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtAlinanAdet.Text) ? "0" : txtAlinanAdet.Text, out decimal alinanAdetLot))
+            {
+                MessageBox.Show("Alınan adet geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var alinanAdet = (int)alinanAdetLot;
+            var adetFiyati = adetFiyat;
+            var toplamFiyat = adetFiyat * alinanAdetLot;
+
+            if (!decimal.TryParse(string.IsNullOrEmpty(txtKomisyon.Text) ? "0" : txtKomisyon.Text, out decimal komisyon))
+            {
+                MessageBox.Show("Komisyon geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!int.TryParse(string.IsNullOrEmpty(txtTemettuileAlınan.Text) ? "0" : txtTemettuileAlınan.Text, out int temettuileAlinan))
+            {
+                MessageBox.Show("Temetü ile alınan geçerli bir sayı olmalıdır.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
 
             if (etfName == "")
@@ -373,6 +412,9 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.UserControls
             using (_context = new MyContext())
             {
                 var result = _context.EtfDetays.FirstOrDefault(p => p.Id.ToString() == getItem[0].Text);
+                if (result == null)
+                    return;
+
                 cmbByfAdi.Text = result.EtfAdi;
                 dtAlisTarihi.Value = result.AlisTarihi;
                 txtAlinanAdet.Text = result.AlinanAdet.ToString();

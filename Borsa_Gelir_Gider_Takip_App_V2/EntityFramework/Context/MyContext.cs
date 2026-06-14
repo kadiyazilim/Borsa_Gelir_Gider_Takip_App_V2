@@ -1,10 +1,6 @@
 ﻿using Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Configuration;
 
 namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context
 {
@@ -16,7 +12,9 @@ namespace Borsa_Gelir_Gider_Takip_App_V2.EntityFramework.Context
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=BorsaTakipDB.db;");
+            var connectionString = ConfigurationManager.ConnectionStrings["BorsaTakipDB"]?.ConnectionString
+                ?? "Data Source=BorsaTakipDB.db;";
+            optionsBuilder.UseSqlite(connectionString);
             SQLitePCL.Batteries.Init();
         }
     }
